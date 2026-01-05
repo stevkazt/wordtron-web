@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
+/* Wordle color tokens */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --wordle-green: #6aaa64;
+  --wordle-yellow: #c9b458;
+  --wordle-gray: #787c7e;
+  --wordle-tile-border: #d3d6da;
+  --wordle-key-bg: #d3d6da;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Tile colors */
+.tile-correct {
+  background-color: var(--wordle-green);
+  border-color: var(--wordle-green);
+  color: white;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.tile-present {
+  background-color: var(--wordle-yellow);
+  border-color: var(--wordle-yellow);
+  color: white;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.tile-absent {
+  background-color: var(--wordle-gray);
+  border-color: var(--wordle-gray);
+  color: white;
+}
+
+/* Keyboard colors */
+.key-correct { background-color: var(--wordle-green); color: white; }
+.key-present { background-color: var(--wordle-yellow); color: white; }
+.key-absent { background-color: var(--wordle-gray); color: white; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.animate-shake {
+  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
 }
