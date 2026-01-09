@@ -29,16 +29,38 @@
 }
 
 /* Keyboard colors */
-.key-correct { background-color: var(--wordle-green); color: white; }
-.key-present { background-color: var(--wordle-yellow); color: white; }
-.key-absent { background-color: var(--wordle-gray); color: white; }
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-5px); }
-  40%, 80% { transform: translateX(5px); }
+.key-correct {
+  background-color: var(--wordle-green);
+  color: white;
+}
+.key-present {
+  background-color: var(--wordle-yellow);
+  color: white;
+}
+.key-absent {
+  background-color: var(--wordle-gray);
+  color: white;
 }
 
+@keyframes shake {
+  10%,
+  90% {
+    transform: translate3d(-1px, 0, 0);
+  }
+  20%,
+  80% {
+    transform: translate3d(2px, 0, 0);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  40%,
+  60% {
+    transform: translate3d(4px, 0, 0);
+  }
+}
 .animate-shake {
-  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+  animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }

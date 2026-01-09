@@ -24,7 +24,7 @@ const Toast = ({ message, isVisible }: { message: string; isVisible: boolean }) 
     // 'fixed': stays in the same place even if the screen could scroll
     // 'left-1/2 transform -translate-x-1/2': classic CSS trick to perfectly center horizontally
     <div className="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300">
-      <div className="bg-white text-black font-bold px-6 py-3 rounded shadow-xl border border-gray-300">
+      <div className="bg-white text-black font-bold px-2 py-2 rounded shadow-xl border border-gray-300">
         {message}
       </div>
     </div>
@@ -53,6 +53,8 @@ export default function WordleGame() {
   const [usedLetters, setUsedLetters] = useState<UsedLetters>({}); // Track colors for the physical keyboard
   const [toastMsg, setToastMsg] = useState("");
   const [showToast, setShowToast] = useState(false);
+  // NEW: State to track which row is currently shaking
+  const [shakingRow, setShakingRow] = useState<number | null>(null);
 
   /**
    * --- REFS ---
@@ -150,11 +152,16 @@ export default function WordleGame() {
     
     if (!isValid) {
       showMessage("Word not in dictionary");
-      setGuesses((prev) => {
-        const newGuesses = [...prev];
-        newGuesses[currentRowRef.current] = ""; // Reset the row if invalid
-        return newGuesses;
-      });
+      // --- NEW LOGIC START ---
+      // 1. Trigger shake on the current row
+      setShakingRow(currentRowRef.current);
+      
+      // 2. Stop shaking after 500ms (duration of animation)
+      setTimeout(() => setShakingRow(null), 500);
+
+      // 3. IMPORTANT: We removed the logic that erased the word here.
+      // The word now stays, allowing the user to backspace manually.
+      // --- NEW LOGIC END ---
       return;
     }
 
@@ -226,11 +233,10 @@ export default function WordleGame() {
       'justify-between': puts header at top, keyboard at bottom, board in middle
       'touch-none': prevents mobile zoom/scrolling
     */
-    <div className="h-screen w-full bg-gray-900 text-white flex flex-col items-center justify-between py-4 font-sans relative overflow-hidden touch-none">
+    <div className="h-screen w-full bg-gray-900 text-white flex flex-col items-center justify-between py-8 font-sans relative overflow-hidden touch-none">
       <Toast message={toastMsg} isVisible={showToast} />
       
       <header className="flex flex-col items-center gap-2">
-        <h1 className="text-3xl font-bold tracking-widest">WORDTRON</h1>
         <button 
           onClick={() => window.location.reload()} 
           className="text-xs bg-blue-600 px-3 py-1 rounded hover:bg-blue-500 transition font-bold"
@@ -244,8 +250,14 @@ export default function WordleGame() {
         <div className="grid grid-rows-6 gap-1.5 md:gap-2">
           {guesses.map((guess, rowIndex) => {
             const rowColors = calculateRowColors(guess, targetWord); 
+            // check if this specific row is the one that should be shaking
+            const isShaking = rowIndex === shakingRow;
             return (
-              <div key={rowIndex} className="flex gap-1.5 md:gap-2">
+              <div 
+                key={rowIndex} 
+                // Apply the class conditionally
+                className={`flex gap-1.5 md:gap-2 ${isShaking ? "animate-shake" : ""}`}
+              >
                 {Array(5).fill("").map((_, colIndex) => {
                   const char = guess[colIndex];
                   let boxStyles = "border-gray-600";
@@ -261,7 +273,7 @@ export default function WordleGame() {
                   return (
                     <div 
                       key={colIndex} 
-                      className={`w-12 h-12 md:w-14 md:h-14 border-2 flex items-center justify-center text-xl md:text-2xl font-bold uppercase transition-all duration-500 ${boxStyles}`}
+                      className={`w-15 h-15 md:w-14 md:h-14 border-2 flex items-center justify-center text-xl md:text-2xl font-bold uppercase transition-all duration-500 ${boxStyles}`}
                     >
                       {char}
                     </div>
@@ -276,13 +288,21 @@ export default function WordleGame() {
       {/* ON-SCREEN KEYBOARD SECTION */}
       <div className="flex flex-col gap-2 w-full max-w-md px-2 pb-4">
         {KEYBOARD_ROWS.map((row, i) => (
-          <div key={i} className="flex justify-center gap-1">
+          <div 
+            key={i} 
+            // CHANGE HERE: Check if it's the middle row (i === 1). 
+            // If so, add padding (px-6) to 'squeeze' the keys so they aren't so wide.
+            className={`
+              flex justify-center gap-1.5
+              ${i === 1 ? "px-4" : ""} 
+            `}
+          >
             {row.map((key) => (
               <button
                 key={key}
                 onClick={() => handleInput(key)}
                 className={`
-                  flex-1 h-14 rounded font-bold transition-colors text-sm
+                  flex-1 h-14 rounded font-bold transition-colors text-lg
                   ${key === "ENTER" || key === "DEL" ? "px-1 text-xs" : ""}
                   ${usedLetters[key] || "bg-gray-500 hover:bg-gray-400"}
                 `}
